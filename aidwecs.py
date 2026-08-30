@@ -1,0 +1,187 @@
+import numpy as np
+import random
+import pandas as pd
+from typing import List, Dict, Tuple
+
+# ----------------- 1. ENVIRONMENT DEFINITIONS -----------------
+
+# Heterogeneous Edge Servers (Realistic Setup)
+SERVERS = [
+    {"id": 1, "GHz": 2.0, "Power": 10}, # 2.0 GHz, 10W
+    {"id": 2, "GHz": 3.0, "Power": 15}, # 3.0 GHz, 15W
+    {"id": 3, "GHz": 1.5, "Power": 7.5} # 1.5 GHz, 7.5W
+]
+
+# Discrete action space: Cost Function Weights (w_time, w_energy)
+# The agent learns which balance (action) is best for the current state.
+ACTIONS = [
+    {"w_time": 0.7, "w_energy": 0.3}, # Heavily prioritize time/deadline
+    {"w_time": 0.5, "w_energy": 0.5}, # Balanced
+    {"w_time": 0.3, "w_energy": 0.7}, # Heavily prioritize energy savings (Target)
+    {"w_time": 0.1, "w_energy": 0.9}, # Extreme energy savings
+]
+
+Q_TABLE = {} # Global Q-table for learning
+
+# ----------------- 2. TASK & STATE MANAGEMENT -----------------
+
+def generate_random_tasks(num_tasks: int = 10) -> List[Dict]:
+    """Generates a batch of random tasks for a realistic, dynamic scenario."""
+    tasks = []
+    for i in range(num_tasks):
+        # Load: Randomly choose between 2 billion and 10 billion cycles
+        load = random.choice([2e9, 4e9, 6e9, 8e9, 10e9])
+        # Deadline: Realistic range (4000ms to 10000ms) for these loads
+        deadline = random.randint(4000, 10000)
+        tasks.append({"id": i + 1, "load": load, "deadline": deadline})
+    return tasks
+
+def discretize_state(tasks: List[Dict]) -> Tuple[int, int]:
+    """
+    Lightweight State Definition: (Urgency_Bin, Load_Bin)
+    This creates a small Q-table for fast learning.
+    """
+    total_tasks = len(tasks)
+    
+    # 1. Urgency Bin (Is the average deadline tight?)
+    avg_deadline = sum(t["deadline"] for t in tasks) / total_tasks
+    # Threshold set at 6000ms
+    Urgency_Bin = 1 if avg_deadline < 6000 else 0 
+    
+    # 2. Load Bin (Is the average task load heavy?)
+    avg_load = sum(t["load"] for t in tasks) / total_tasks
+    # Bins based on average load: 0 (light), 1 (medium), 2 (heavy)
+    Load_Bin = int(avg_load // 3e9) 
+
+    return (Urgency_Bin, Load_Bin)
+
+# ----------------- 3. SCHEDULING LOGIC -----------------
+
+def schedule_tasks(tasks: List[Dict], action_weights: Dict, log_output: bool = False) -> Tuple[float, float, int, List]:
+    """
+    Schedules tasks using EDF queueing (time-criticality) and Cost-Aware Server Selection (learned weights).
+    """
+    w_time = action_weights["w_time"]
+    w_energy = action_weights["w_energy"]
+    
+    # Queueing: Earliest Deadline First (EDF) - essential for real-time systems
+    tasks = sorted(tasks, key=lambda x: x["deadline"]) 
+
+    server_load_time = {s["id"]: 0 for s in SERVERS}
+    total_energy = 0
+    completed = 0
+    logs = []
+
+    # Calculate Max values for normalization across the task set
+    max_exec_time = max(t["load"] / (s["GHz"] * 1e9) * 1000 for t in tasks for s in SERVERS)
+    max_energy = max(t["load"] / (s["GHz"] * 1e9) * 1000 / 1000 * s["Power"] for t in tasks for s in SERVERS)
+    
+    for t in tasks:
+        best_cost = float("inf")
+        best = None
+        
+        for s in SERVERS:
+            # Calculation based on physics: Time (s) = Load / Frequency (Hz)
+            exec_time_ms = t["load"] / (s["GHz"] * 1e9) * 1000 
+            energy_J = exec_time_ms / 1000 * s["Power"] 
+
+            available_at = server_load_time[s["id"]]
+            finish_time = available_at + exec_time_ms
+
+            # Learned Cost Function: Minimized by the agent's action
+            norm_time = finish_time / (available_at + max_exec_time) 
+            norm_energy = energy_J / max_energy 
+            cost = w_time * norm_time + w_energy * norm_energy
+            
+            if cost < best_cost:
+                best_cost = cost
+                best_finish_time = finish_time
+                best = s
+                best_exec_time = exec_time_ms
+                best_energy = energy_J
+                
+        # Execute (Update status and load regardless of completion for logging)
+        if best:
+            server_load_time[best["id"]] = best_finish_time
+            total_energy += best_energy
+            
+            status = "✔" if best_finish_time <= t["deadline"] else "✘"
+            if status == "✔": completed += 1
+
+            if log_output:
+                logs.append((t["id"], best["id"], round(best_exec_time, 2), round(best_energy, 4), status, best_finish_time, t["deadline"]))
+        
+    completion_rate = completed / len(tasks)
+    return completion_rate, total_energy, completed, logs
+
+# ----------------- 4. TRAINING AND EVALUATION -----------------
+
+def train_energy_q_scheduler(episodes: int = 10000):
+    """Training loop for the Energy-Q-Scheduler."""
+    LR = 0.1     # Learning Rate
+    GAMMA = 0.9  # Discount Factor
+    
+    print(f"Training Energy-Q-Scheduler for {episodes} episodes...")
+    for episode in range(episodes):
+        tasks = generate_random_tasks()
+        state = discretize_state(tasks)
+
+        if state not in Q_TABLE:
+            Q_TABLE[state] = [0] * len(ACTIONS)
+
+        # Epsilon-greedy exploration policy
+        epsilon = max(0.1, 1 - episode / (episodes * 0.8))
+        if random.random() < epsilon:
+            action_index = random.randint(0, len(ACTIONS)-1)
+        else:
+            action_index = np.argmax(Q_TABLE[state])
+
+        action_weights = ACTIONS[action_index]
+        completion_rate, energy, completed_tasks, _ = schedule_tasks(tasks, action_weights)
+        
+        # Reward Function: Maximize completion (Primary) - Penalize energy (Secondary)
+        # The penalty factor (0.002) is tuned to balance the two objectives
+        reward = completed_tasks - 0.002 * energy 
+        
+        # Q-table update
+        old_value = Q_TABLE[state][action_index]
+        next_max = max(Q_TABLE[state])
+        
+        Q_TABLE[state][action_index] = old_value + LR * (reward + GAMMA * next_max - old_value)
+    
+    print("Training Complete.")
+
+def evaluate_performance(test_tasks: List[Dict]):
+    """Evaluates the final learned policy on a specific test set."""
+    state = discretize_state(test_tasks)
+    
+    if state not in Q_TABLE:
+        action_index = 2 # Default to balanced if state is new
+    else:
+        action_index = np.argmax(Q_TABLE[state])
+        
+    weights = ACTIONS[action_index]
+    completion_rate, energy, completed_tasks, logs = schedule_tasks(test_tasks, weights, log_output=True)
+
+    df = pd.DataFrame(logs, columns=["Task", "Server", "Exec Time (ms)", "Energy (J)", "Status", "Finish Time (ms)", "Deadline (ms)"])
+    
+    print("\n----------------- Final Performance Results -----------------")
+    print(f"Final Q-Table Size (States): {len(Q_TABLE)} (Lightweight Proof)")
+    print(f"Optimal Action Weights Used: {weights} (Learned Policy)")
+    
+    # Print scheduling details
+    df_output = df[['Task', 'Server', 'Exec Time (ms)', 'Finish Time (ms)', 'Deadline (ms)', 'Energy (J)', 'Status']]
+    print("\nDetailed Task Execution:")
+    print(df_output.to_markdown(index=False))
+
+    print(f"\nTask Completion Rate: {completed_tasks}/{len(test_tasks)} = {completion_rate * 100:.1f}%")
+    print(f"Total Energy Used: {round(energy, 2)} J")
+    print("-------------------------------------------------------------")
+
+# --- EXECUTION ---
+# Train the model over 10,000 episodes for robust learning
+train_energy_q_scheduler()
+
+# Generate a final, fixed batch of 10 random tasks to test the converged policy
+final_test_tasks = generate_random_tasks()
+evaluate_performance(final_test_tasks)
