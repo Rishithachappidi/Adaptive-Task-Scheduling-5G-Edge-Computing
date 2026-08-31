@@ -3,7 +3,7 @@
 ## A Lightweight Q-Learning Approach to Optimal Resource Management
 
 A simulation-based task scheduling system for **5G Mobile Edge Computing (MEC)** that combines **Earliest Deadline First (EDF)** scheduling with a lightweight **Q-Learning** agent for adaptive resource management.
-
+ 
 The proposed **AIDWECS** scheduler is designed to balance task completion and energy consumption while adapting server selection under changing workload conditions.
 
 ---
