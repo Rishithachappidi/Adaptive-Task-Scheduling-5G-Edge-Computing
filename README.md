@@ -431,21 +431,6 @@ Introduce more dynamic server conditions, workloads, and network behavior to mov
 
 ---
 
-## 👥 Project Team
-
-- **Rishitha C**
-- **Divya Rithanya S**
-- **Karthikeya Y**
-- **Kaushal S**
-
-**Course:** 23AID206 – Introduction to Computer Networks
-
-**Institution:** Amrita School of Artificial Intelligence,  
-Amrita Vishwa Vidyapeetham, Coimbatore
-
-**Project Guide:** Dr. S. Sundaresan
-
----
 
 ## ⭐ Conclusion
 
@@ -454,3 +439,6 @@ AIDWECS demonstrates a lightweight approach to adaptive task scheduling in 5G Mo
 The evaluated results show that the scheduler can match EDF under normal conditions while providing improved adaptability during the tested high-congestion scenario.
 
 The central approach combines the predictability of **EDF** with the adaptive decision-making capability of **Q-Learning**, while keeping the learning model computationally lightweight.
+
+AUTHOR 
+RISHITHA C 
