@@ -8,7 +8,7 @@ The proposed **AIDWECS** scheduler is designed to balance task completion and en
 
 ---
 
-## 📌 Project Overview
+##  Project Overview
 
 Mobile Edge Computing (MEC) brings computational resources closer to users to reduce latency in applications such as IoT, autonomous systems, AR/VR, and real-time surveillance.
 
@@ -24,7 +24,7 @@ The system is evaluated through simulation under normal workloads and high-conge
 
 ---
 
-## 🎯 Objectives
+## Objectives
 
 - Develop a Q-Learning-based task scheduler for edge servers.
 - Consider task deadlines, execution time, and energy consumption.
@@ -34,7 +34,7 @@ The system is evaluated through simulation under normal workloads and high-conge
 
 ---
 
-## 🧠 Proposed Approach
+##  Proposed Approach
 
 AIDWECS follows a hybrid scheduling strategy.
 
@@ -64,7 +64,7 @@ This allows the scheduler to adapt its server-selection policy according to work
 
 ---
 
-## 🔄 System Workflow
+##  System Workflow
 
 ```text
 Task Generation
@@ -88,7 +88,7 @@ Policy Evaluation
 
 ---
 
-## ⚙️ Simulation Environment
+##  Simulation Environment
 
 The simulation uses three heterogeneous edge servers with different CPU frequencies and power consumption.
 
@@ -102,7 +102,7 @@ Tasks are generated in batches with varying computational loads and deadlines.
 
 ---
 
-## 🤖 Q-Learning Model
+##  Q-Learning Model
 
 ### State Space
 
@@ -132,7 +132,7 @@ The agent selects one of four predefined combinations of time and energy weights
 
 ---
 
-## 🎓 Training
+##  Training
 
 The Q-Learning scheduler is trained for **10,000 episodes** using an **epsilon-greedy exploration strategy**.
 
@@ -164,7 +164,7 @@ Q(s,a) ← Q(s,a) + α[r + γ max Q(s',a') − Q(s,a)]
 
 ---
 
-# 📊 Results
+# Results
 
 ## 1. Task Completion Rate
 
@@ -301,7 +301,7 @@ This demonstrates the main advantage of the adaptive Q-Learning component: its v
 
 ---
 
-## 🔍 Key Findings
+## Key Findings
 
 ### Normal Workload
 
@@ -328,7 +328,7 @@ Therefore, the primary value of AIDWECS is its ability to adapt when fixed sched
 
 ---
 
-## 💻 Implementation
+##  Implementation
 
 The Python implementation contains the complete simulation pipeline:
 
@@ -349,7 +349,7 @@ The scheduler trains for 10,000 episodes and then evaluates the learned policy o
 
 ---
 
-## 🛠️ Technologies Used
+##  Technologies Used
 
 - **Python**
 - **NumPy**
@@ -363,7 +363,7 @@ The scheduler trains for 10,000 episodes and then evaluates the learned policy o
 
 ---
 
-## 📐 Computational Complexity
+##  Computational Complexity
 
 ### Time Complexity
 
@@ -390,7 +390,7 @@ This lightweight design reduces the memory requirements compared with more compu
 
 ---
 
-## 📁 Repository Structure
+##  Repository Structure
 
 ```text
 Adaptive-Task-Scheduling-5G-Edge-Computing/
@@ -409,7 +409,7 @@ The repository intentionally contains only the **source code and README**, with 
 
 ---
 
-## 🔮 Future Work
+##  Future Work
 
 Possible extensions include:
 
@@ -432,7 +432,7 @@ Introduce more dynamic server conditions, workloads, and network behavior to mov
 ---
 
 
-## ⭐ Conclusion
+##  Conclusion
 
 AIDWECS demonstrates a lightweight approach to adaptive task scheduling in 5G Mobile Edge Computing.
 
