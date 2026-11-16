@@ -55,7 +55,7 @@ def discretize_state(tasks: List[Dict]) -> Tuple[int, int]:
     # 2. Load Bin (Is the average task load heavy?)
     avg_load = sum(t["load"] for t in tasks) / total_tasks
     # Bins based on average load: 0 (light), 1 (medium), 2 (heavy)
-    Load_Bin = int(avg_load // 3e9) 
+    Load_Bin = min(2, int(avg_load // 3e9))
 
     return (Urgency_Bin, Load_Bin)
 
