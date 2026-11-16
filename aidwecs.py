@@ -195,7 +195,9 @@ def evaluate_performance(test_tasks: List[Dict], csv_path=None, *, use_balanced=
     print(f"Action weights used: {weights} ({weight_source})")
     
     # Print scheduling details
-    df_output = df[['Task', 'Server', 'Exec Time (ms)', 'Finish Time (ms)', 'Deadline (ms)', 'Energy (J)', 'Status']]
+    df['Deadline Overrun (ms)'] = (df['Finish Time (ms)'] - df['Deadline (ms)']).clip(lower=0).round(2)
+    df_output = df[['Task', 'Server', 'Exec Time (ms)', 'Finish Time (ms)', 'Deadline (ms)',
+                    'Deadline Overrun (ms)', 'Energy (J)', 'Status']]
     if csv_path is not None:
         df_output.to_csv(csv_path, index=False, mode="x", encoding="utf-8")
     print("\nDetailed Task Execution:")
