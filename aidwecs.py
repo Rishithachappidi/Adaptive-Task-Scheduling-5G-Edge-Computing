@@ -206,6 +206,7 @@ def main():
     parser = argparse.ArgumentParser(description="Train and evaluate the edge scheduler.")
     parser.add_argument("--episodes", type=int, default=10000)
     parser.add_argument("--tasks", type=int, default=10, help="tasks per workload (default: 10)")
+    parser.add_argument("--eval-tasks", type=int, help="number of evaluation tasks (defaults to --tasks)")
     parser.add_argument("--csv", help="save detailed evaluation rows to a new CSV file")
     parser.add_argument("--seed", type=int, help="seed for workload and exploration randomness")
     parser.add_argument("--eval-seed", type=int, help="separate seed for the evaluation workload")
@@ -214,11 +215,13 @@ def main():
         parser.error("--episodes must be at least 1")
     if args.tasks < 1:
         parser.error("--tasks must be at least 1")
+    if args.eval_tasks is not None and args.eval_tasks < 1:
+        parser.error("--eval-tasks must be at least 1")
     random.seed(args.seed)
     train_energy_q_scheduler(args.episodes, num_tasks=args.tasks)
     try:
         evaluation_rng = random.Random(args.eval_seed) if args.eval_seed is not None else None
-        evaluate_performance(generate_random_tasks(args.tasks, rng=evaluation_rng), csv_path=args.csv)
+        evaluate_performance(generate_random_tasks(args.eval_tasks or args.tasks, rng=evaluation_rng), csv_path=args.csv)
     except FileExistsError:
         parser.error(f"CSV output already exists: {args.csv}")
 
