@@ -75,6 +75,10 @@ def schedule_tasks(tasks: List[Dict], action_weights: Dict, log_output: bool = F
             raise ValueError("task deadline must be finite and nonnegative")
     w_time = action_weights["w_time"]
     w_energy = action_weights["w_energy"]
+    if not all(math.isfinite(weight) and weight >= 0 for weight in (w_time, w_energy)):
+        raise ValueError("action weights must be finite and nonnegative")
+    if w_time == 0 and w_energy == 0:
+        raise ValueError("at least one action weight must be positive")
     
     # Queueing: Earliest Deadline First (EDF) - essential for real-time systems
     tasks = sorted(tasks, key=lambda x: x["deadline"]) 
