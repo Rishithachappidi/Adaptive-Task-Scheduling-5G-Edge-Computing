@@ -41,6 +41,8 @@ def discretize_state(tasks: List[Dict]) -> Tuple[int, int]:
     Lightweight State Definition: (Urgency_Bin, Load_Bin)
     This creates a small Q-table for fast learning.
     """
+    if not tasks:
+        raise ValueError("state requires at least one task")
     total_tasks = len(tasks)
     
     # 1. Urgency Bin (Is the average deadline tight?)
@@ -61,6 +63,8 @@ def schedule_tasks(tasks: List[Dict], action_weights: Dict, log_output: bool = F
     """
     Schedules tasks using EDF queueing (time-criticality) and Cost-Aware Server Selection (learned weights).
     """
+    if not tasks:
+        return 0.0, 0.0, 0, []
     w_time = action_weights["w_time"]
     w_energy = action_weights["w_energy"]
     
@@ -153,6 +157,9 @@ def train_energy_q_scheduler(episodes: int = 10000):
 
 def evaluate_performance(test_tasks: List[Dict]):
     """Evaluates the final learned policy on a specific test set."""
+    if not test_tasks:
+        print("No tasks to evaluate.")
+        return
     state = discretize_state(test_tasks)
     
     if state not in Q_TABLE:
