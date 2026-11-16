@@ -168,14 +168,17 @@ def train_energy_q_scheduler(episodes: int = 10000, num_tasks: int = 10):
     
     print("Training Complete.")
 
-def evaluate_performance(test_tasks: List[Dict], csv_path=None):
+def evaluate_performance(test_tasks: List[Dict], csv_path=None, *, use_balanced=False):
     """Evaluates the final learned policy on a specific test set."""
     if not test_tasks:
         print("No tasks to evaluate.")
         return
     state = discretize_state(test_tasks)
     
-    if state in Q_TABLE:
+    if use_balanced:
+        action_index = BALANCED_ACTION_INDEX
+        weight_source = "fixed balanced baseline"
+    elif state in Q_TABLE:
         action_index = np.argmax(Q_TABLE[state])
         weight_source = "learned policy"
     else:
@@ -210,6 +213,8 @@ def main():
     parser.add_argument("--csv", help="save detailed evaluation rows to a new CSV file")
     parser.add_argument("--seed", type=int, help="seed for workload and exploration randomness")
     parser.add_argument("--eval-seed", type=int, help="separate seed for the evaluation workload")
+    parser.add_argument("--balanced-baseline", action="store_true",
+                        help="evaluate with fixed 0.5/0.5 server selection weights")
     args = parser.parse_args()
     if args.episodes < 1:
         parser.error("--episodes must be at least 1")
@@ -221,7 +226,8 @@ def main():
     train_energy_q_scheduler(args.episodes, num_tasks=args.tasks)
     try:
         evaluation_rng = random.Random(args.eval_seed) if args.eval_seed is not None else None
-        evaluate_performance(generate_random_tasks(args.eval_tasks or args.tasks, rng=evaluation_rng), csv_path=args.csv)
+        evaluation_tasks = generate_random_tasks(args.eval_tasks or args.tasks, rng=evaluation_rng)
+        evaluate_performance(evaluation_tasks, csv_path=args.csv, use_balanced=args.balanced_baseline)
     except FileExistsError:
         parser.error(f"CSV output already exists: {args.csv}")
 
