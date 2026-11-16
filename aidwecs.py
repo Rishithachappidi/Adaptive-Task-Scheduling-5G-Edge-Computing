@@ -178,10 +178,10 @@ def evaluate_performance(test_tasks: List[Dict]):
     print(f"Total Energy Used: {round(energy, 2)} J")
     print("-------------------------------------------------------------")
 
-# --- EXECUTION ---
-# Train the model over 10,000 episodes for robust learning
-train_energy_q_scheduler()
+def main():
+    train_energy_q_scheduler()
+    evaluate_performance(generate_random_tasks())
 
-# Generate a final, fixed batch of 10 random tasks to test the converged policy
-final_test_tasks = generate_random_tasks()
-evaluate_performance(final_test_tasks)
+
+if __name__ == "__main__":
+    main()
