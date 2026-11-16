@@ -128,14 +128,14 @@ def schedule_tasks(tasks: List[Dict], action_weights: Dict, log_output: bool = F
 
 # ----------------- 4. TRAINING AND EVALUATION -----------------
 
-def train_energy_q_scheduler(episodes: int = 10000):
+def train_energy_q_scheduler(episodes: int = 10000, num_tasks: int = 10):
     """Training loop for the Energy-Q-Scheduler."""
     LR = 0.1     # Learning Rate
     GAMMA = 0.9  # Discount Factor
     
     print(f"Training Energy-Q-Scheduler for {episodes} episodes...")
     for episode in range(episodes):
-        tasks = generate_random_tasks()
+        tasks = generate_random_tasks(num_tasks)
         state = discretize_state(tasks)
 
         if state not in Q_TABLE:
@@ -198,13 +198,16 @@ def evaluate_performance(test_tasks: List[Dict]):
 def main():
     parser = argparse.ArgumentParser(description="Train and evaluate the edge scheduler.")
     parser.add_argument("--episodes", type=int, default=10000)
+    parser.add_argument("--tasks", type=int, default=10, help="tasks per workload (default: 10)")
     parser.add_argument("--seed", type=int, help="seed for workload and exploration randomness")
     args = parser.parse_args()
     if args.episodes < 1:
         parser.error("--episodes must be at least 1")
+    if args.tasks < 1:
+        parser.error("--tasks must be at least 1")
     random.seed(args.seed)
-    train_energy_q_scheduler(args.episodes)
-    evaluate_performance(generate_random_tasks())
+    train_energy_q_scheduler(args.episodes, num_tasks=args.tasks)
+    evaluate_performance(generate_random_tasks(args.tasks))
 
 
 if __name__ == "__main__":
