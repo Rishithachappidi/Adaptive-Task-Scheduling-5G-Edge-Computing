@@ -28,14 +28,15 @@ Q_TABLE = {} # Global Q-table for learning
 
 # ----------------- 2. TASK & STATE MANAGEMENT -----------------
 
-def generate_random_tasks(num_tasks: int = 10) -> List[Dict]:
+def generate_random_tasks(num_tasks: int = 10, rng=None) -> List[Dict]:
     """Generates a batch of random tasks for a realistic, dynamic scenario."""
+    rng = random if rng is None else rng
     tasks = []
     for i in range(num_tasks):
         # Load: Randomly choose between 2 billion and 10 billion cycles
-        load = random.choice([2e9, 4e9, 6e9, 8e9, 10e9])
+        load = rng.choice([2e9, 4e9, 6e9, 8e9, 10e9])
         # Deadline: Realistic range (4000ms to 10000ms) for these loads
-        deadline = random.randint(4000, 10000)
+        deadline = rng.randint(4000, 10000)
         tasks.append({"id": i + 1, "load": load, "deadline": deadline})
     return tasks
 
@@ -207,6 +208,7 @@ def main():
     parser.add_argument("--tasks", type=int, default=10, help="tasks per workload (default: 10)")
     parser.add_argument("--csv", help="save detailed evaluation rows to a new CSV file")
     parser.add_argument("--seed", type=int, help="seed for workload and exploration randomness")
+    parser.add_argument("--eval-seed", type=int, help="separate seed for the evaluation workload")
     args = parser.parse_args()
     if args.episodes < 1:
         parser.error("--episodes must be at least 1")
@@ -215,7 +217,8 @@ def main():
     random.seed(args.seed)
     train_energy_q_scheduler(args.episodes, num_tasks=args.tasks)
     try:
-        evaluate_performance(generate_random_tasks(args.tasks), csv_path=args.csv)
+        evaluation_rng = random.Random(args.eval_seed) if args.eval_seed is not None else None
+        evaluate_performance(generate_random_tasks(args.tasks, rng=evaluation_rng), csv_path=args.csv)
     except FileExistsError:
         parser.error(f"CSV output already exists: {args.csv}")
 
