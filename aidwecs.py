@@ -163,7 +163,7 @@ def train_energy_q_scheduler(episodes: int = 10000, num_tasks: int = 10):
     
     print("Training Complete.")
 
-def evaluate_performance(test_tasks: List[Dict]):
+def evaluate_performance(test_tasks: List[Dict], csv_path=None):
     """Evaluates the final learned policy on a specific test set."""
     if not test_tasks:
         print("No tasks to evaluate.")
@@ -188,6 +188,8 @@ def evaluate_performance(test_tasks: List[Dict]):
     
     # Print scheduling details
     df_output = df[['Task', 'Server', 'Exec Time (ms)', 'Finish Time (ms)', 'Deadline (ms)', 'Energy (J)', 'Status']]
+    if csv_path is not None:
+        df_output.to_csv(csv_path, index=False, mode="x", encoding="utf-8")
     print("\nDetailed Task Execution:")
     print(df_output.to_markdown(index=False))
 
@@ -199,6 +201,7 @@ def main():
     parser = argparse.ArgumentParser(description="Train and evaluate the edge scheduler.")
     parser.add_argument("--episodes", type=int, default=10000)
     parser.add_argument("--tasks", type=int, default=10, help="tasks per workload (default: 10)")
+    parser.add_argument("--csv", help="save detailed evaluation rows to a new CSV file")
     parser.add_argument("--seed", type=int, help="seed for workload and exploration randomness")
     args = parser.parse_args()
     if args.episodes < 1:
@@ -207,7 +210,10 @@ def main():
         parser.error("--tasks must be at least 1")
     random.seed(args.seed)
     train_energy_q_scheduler(args.episodes, num_tasks=args.tasks)
-    evaluate_performance(generate_random_tasks(args.tasks))
+    try:
+        evaluate_performance(generate_random_tasks(args.tasks), csv_path=args.csv)
+    except FileExistsError:
+        parser.error(f"CSV output already exists: {args.csv}")
 
 
 if __name__ == "__main__":
