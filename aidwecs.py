@@ -1,4 +1,5 @@
 import argparse
+import math
 import numpy as np
 import random
 import pandas as pd
@@ -67,6 +68,11 @@ def schedule_tasks(tasks: List[Dict], action_weights: Dict, log_output: bool = F
     """
     if not tasks:
         return 0.0, 0.0, 0, []
+    for task in tasks:
+        if not math.isfinite(task["load"]) or task["load"] <= 0:
+            raise ValueError("task load must be finite and positive")
+        if not math.isfinite(task["deadline"]) or task["deadline"] < 0:
+            raise ValueError("task deadline must be finite and nonnegative")
     w_time = action_weights["w_time"]
     w_energy = action_weights["w_energy"]
     
