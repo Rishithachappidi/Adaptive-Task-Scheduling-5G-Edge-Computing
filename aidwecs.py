@@ -1,3 +1,4 @@
+import argparse
 import numpy as np
 import random
 import pandas as pd
@@ -186,7 +187,14 @@ def evaluate_performance(test_tasks: List[Dict]):
     print("-------------------------------------------------------------")
 
 def main():
-    train_energy_q_scheduler()
+    parser = argparse.ArgumentParser(description="Train and evaluate the edge scheduler.")
+    parser.add_argument("--episodes", type=int, default=10000)
+    parser.add_argument("--seed", type=int, help="seed for workload and exploration randomness")
+    args = parser.parse_args()
+    if args.episodes < 1:
+        parser.error("--episodes must be at least 1")
+    random.seed(args.seed)
+    train_energy_q_scheduler(args.episodes)
     evaluate_performance(generate_random_tasks())
 
 
