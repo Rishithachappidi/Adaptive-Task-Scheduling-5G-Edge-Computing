@@ -328,6 +328,17 @@ Therefore, the primary value of AIDWECS is its ability to adapt when fixed sched
 
 ---
 
+## Run the scheduler
+
+Install the dependencies, then run a short experiment with a fixed seed:
+
+```powershell
+python -m pip install -r requirements.txt
+python aidwecs.py --episodes 100 --seed 42
+```
+
+Run `python aidwecs.py` to use the default 10,000 episodes.
+
 ##  Implementation
 
 The Python implementation contains the complete simulation pipeline:
@@ -396,7 +407,7 @@ This lightweight design reduces the memory requirements compared with more compu
 Adaptive-Task-Scheduling-5G-Edge-Computing/
 │
 ├── README.md
-├── 01_aidwecs_qlearning.py
+├── aidwecs.py
 │
 └── results/
     ├── task_completion_rate.png
