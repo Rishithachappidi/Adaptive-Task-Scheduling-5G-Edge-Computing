@@ -344,7 +344,19 @@ python aidwecs.py --episodes 100 --tasks 20 --seed 42 --csv run-42.csv
 python -m unittest discover -s tests
 ```
 
-The CSV includes the selected server, finish time, deadline, energy, and status for each evaluated task.
+The CSV includes the selected server, finish time, deadline, deadline overrun, energy, and status for each evaluated task.
+
+To compare the learned policy with fixed balanced weights, give both commands
+the same evaluation seed and workload size:
+
+```powershell
+python aidwecs.py --episodes 100 --seed 42 --eval-seed 9 --eval-tasks 20 --csv learned.csv
+python aidwecs.py --episodes 100 --seed 42 --eval-seed 9 --eval-tasks 20 --balanced-baseline --csv balanced.csv
+```
+
+In both files, the deadline overrun is zero for an on-time task. The baseline
+still orders tasks by deadline and uses fixed 0.5/0.5 time and energy weights
+to select each server.
 
 ##  Implementation
 
