@@ -21,6 +21,7 @@ ACTIONS = [
     {"w_time": 0.3, "w_energy": 0.7}, # Heavily prioritize energy savings (Target)
     {"w_time": 0.1, "w_energy": 0.9}, # Extreme energy savings
 ]
+BALANCED_ACTION_INDEX = 1
 
 Q_TABLE = {} # Global Q-table for learning
 
@@ -163,10 +164,12 @@ def evaluate_performance(test_tasks: List[Dict]):
         return
     state = discretize_state(test_tasks)
     
-    if state not in Q_TABLE:
-        action_index = 2 # Default to balanced if state is new
-    else:
+    if state in Q_TABLE:
         action_index = np.argmax(Q_TABLE[state])
+        weight_source = "learned policy"
+    else:
+        action_index = BALANCED_ACTION_INDEX
+        weight_source = "balanced fallback for unseen state"
         
     weights = ACTIONS[action_index]
     completion_rate, energy, completed_tasks, logs = schedule_tasks(test_tasks, weights, log_output=True)
@@ -175,7 +178,7 @@ def evaluate_performance(test_tasks: List[Dict]):
     
     print("\n----------------- Final Performance Results -----------------")
     print(f"Final Q-Table Size (States): {len(Q_TABLE)} (Lightweight Proof)")
-    print(f"Optimal Action Weights Used: {weights} (Learned Policy)")
+    print(f"Action weights used: {weights} ({weight_source})")
     
     # Print scheduling details
     df_output = df[['Task', 'Server', 'Exec Time (ms)', 'Finish Time (ms)', 'Deadline (ms)', 'Energy (J)', 'Status']]
