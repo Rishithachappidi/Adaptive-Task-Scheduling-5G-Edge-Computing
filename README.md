@@ -277,7 +277,7 @@ EDF assigned the critical task to an overloaded server, producing a **2333.33 ms
 
 AIDWECS adapted its server-selection decision and selected a less-loaded server, reducing the violation to **1000 ms**.
 
-The project evaluation reports this as a **57% improvement in system reliability** during the stress test.
+The simulated deadline overrun fell by about 57%, from 2333.33 ms to 1000 ms. This measures the overrun in this scenario.
 
 ### Result Visualization
 
@@ -295,7 +295,7 @@ This demonstrates the main advantage of the adaptive Q-Learning component: its v
 | Batch 1 energy consumption | **200.6 J** |
 | Batch 2 energy consumption | **109.2 J** |
 | Stress-test deadline violation | **1000 ms** |
-| Reported stress-test reliability improvement | **57%** |
+| Deadline overrun reduction in this scenario | **about 57%** |
 | Time complexity | **O(N log N + N × M)** |
 | Q-table space complexity | **O(1)** |
 
@@ -337,7 +337,14 @@ python -m pip install -r requirements.txt
 python aidwecs.py --episodes 100 --seed 42
 ```
 
-Run `python aidwecs.py` to use the default 10,000 episodes.
+Run `python aidwecs.py` to use the default 10,000 episodes and 10 tasks per workload. To compare separate runs on the same generated workloads, use the same seed, episode count, and task count. Give each run a different CSV path:
+
+```powershell
+python aidwecs.py --episodes 100 --tasks 20 --seed 42 --csv run-42.csv
+python -m unittest discover -s tests
+```
+
+The CSV includes the selected server, finish time, deadline, energy, and status for each evaluated task.
 
 ##  Implementation
 
